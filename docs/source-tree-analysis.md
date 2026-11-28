@@ -16,7 +16,7 @@ srvls/
 │   └── version-files.conf       # Version manifest; currently Git tags only
 ├── .project.json                # srvls/Plane project metadata
 ├── .copier-answers.yml          # CommonProject template provenance and srvls identity
-├── .env.op                      # 1Password reference template; contains no resolved secret
+├── .env.op                      # DeLoSecrets reference template; contains no resolved secret
 ├── .gitignore                   # Secret, generated-output, bytecode, and artifact exclusions
 ├── AGENTS.md                    # Repository-local orchestration instructions
 ├── LICENSE                      # MIT license

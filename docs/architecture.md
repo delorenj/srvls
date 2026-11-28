@@ -81,7 +81,7 @@ Inspection uses `_show()` with argument arrays and output limits. Docker inspect
 - System-scope mutations invoke `sudo systemctl` and can prompt/fail according to host policy.
 - The tool has broad visibility into process names, command lines, Compose paths, and cron commands. JSON/Markdown exports should be handled as potentially sensitive operational data.
 - Collector exceptions are swallowed, so absence in output does not prove absence on the host.
-- `.env` is generated from 1Password references and ignored. Documentation must never include resolved secret values.
+- `.env` is generated from DeLoSecrets references and ignored. Documentation must never include resolved secret values.
 
 ## Data and state
 
