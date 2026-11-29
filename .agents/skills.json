@@ -1,8 +1,6 @@
 {
   "inherit_global": true,
-  "skills": [
-    "g33-33god-integration"
-  ],
+  "skills": [],
   "exclude": [
     "bmad-advanced-elicitation",
     "bmad-agent-analyst",
