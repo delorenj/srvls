@@ -213,6 +213,8 @@ def collect_candybar():
             "schedule": sched,
             "source": f"candybar:{what}" if what else "candybar",
             "detail": c.get("description", ""),
+            "cron": c.get("schedule") or "",
+            "timezone": tz or "UTC",
         })
     return items
 
@@ -228,15 +230,20 @@ def out_table(items):
     w_t = max((len(i["type"]) for i in items), default=4)
     w_n = min(max((len(i["name"]) for i in items), default=4), 52)
     w_s = min(max((len(i["state"]) for i in items), default=5), 22)
-    hdr = f"{'TYPE':<{w_t}}  {'NAME':<{w_n}}  {'STATE':<{w_s}}  {'SCHED':<16}  SOURCE"
+    w_sched = max(16, max((len(i["schedule"]) for i in items), default=0))
+    hdr = f"{'TYPE':<{w_t}}  {'NAME':<{w_n}}  {'STATE':<{w_s}}  {'SCHED':<{w_sched}}  SOURCE"
     print(hdr)
     print("-" * len(hdr))
     for i in items:
         print(f"{i['type']:<{w_t}}  {i['name'][:w_n]:<{w_n}}  "
-              f"{i['state'][:w_s]:<{w_s}}  {i['schedule'][:16]:<16}  {i['source']}")
+              f"{i['state'][:w_s]:<{w_s}}  {i['schedule']:<{w_sched}}  {i['source']}")
     print(f"\n{len(items)} items "
           f"({sum(1 for i in items if 'failed' in i['state'])} failed, "
           f"{sum(1 for i in items if 'unhealthy' in i['state'])} unhealthy)")
+
+
+def _prom_label(value):
+    return str(value).replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
 
 
 def out_prom(items):
@@ -248,6 +255,16 @@ def out_prom(items):
     print("# TYPE srvls_items gauge")
     for (t, s), n in sorted(counts.items()):
         print(f'srvls_items{{type="{t}",state="{s}"}} {n}')
+    print("# HELP srvls_candybar_info Registered Candybar schedule and enablement (1=present)")
+    print("# TYPE srvls_candybar_info gauge")
+    # Registry names are unique. Last observation wins if a caller supplies
+    # duplicates: at most one series per name, never one per invocation.
+    bars = {i["name"]: i for i in items if i["type"] == "candybar"}
+    for name, i in sorted(bars.items()):
+        labels = {"name": name, "schedule": i.get("cron", i["schedule"]),
+                  "timezone": i.get("timezone", "UTC"), "state": i["state"]}
+        encoded = ",".join(f'{key}="{_prom_label(value)}"' for key, value in labels.items())
+        print(f"srvls_candybar_info{{{encoded}}} 1")
     print("# HELP srvls_unit_problem Units in failed/unhealthy/restarting/errored state (1=problem)")
     print("# TYPE srvls_unit_problem gauge")
     for i in items:
