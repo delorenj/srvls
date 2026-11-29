@@ -124,7 +124,22 @@ frozen by
 
 srvls itself reads the candybar registry API (`$CANDYBAR_API_URL`, default
 `http://127.0.0.1:8700`) as a `candybar` item type, so jobs migrated off cron
-and timers still appear in every output mode.
+and timers still appear in every output mode. JSON Candybar items additionally
+carry raw `cron` and `timezone` fields; the display `schedule` keeps its existing
+format (non-UTC zone in parentheses). Table schedule width grows to retain the
+full cron and timezone.
+
+Prometheus keeps the existing aggregate `srvls_items{type,state}` counts and adds
+`srvls_candybar_info{name,schedule,timezone,state} 1`, one info series per unique
+registry name. `schedule` is the raw cron; `state` is `enabled` or `disabled`
+(paused). Duplicate names use the last observation, so duplicates cannot multiply
+info series. Labels escape backslash, quote and newline per Prometheus text
+format. No invocation/session IDs, descriptions, runner paths or API URLs enter
+these labels; cardinality is bounded by the registration inventory.
+
+The collector silently returns no Candybar items on API failure, with a five-second
+HTTP timeout; native collectors remain usable. Silence is not successful registry
+coverage: compare an available API response to the actual output.
 
 **1. Prometheus textfile collector, every 5 minutes** (`srvls-metrics.timer`):
 

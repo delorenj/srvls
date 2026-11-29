@@ -32,6 +32,7 @@ import sys
 
 allowed = {
     "srvls_items",
+    "srvls_candybar_info",
     "srvls_unit_problem",
     "srvls_loadavg",
     "srvls_collect_timestamp_seconds",
